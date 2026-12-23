@@ -127,7 +127,7 @@ export const socialLinks: SocialLink[] = [
   {
     name: 'LINKEDIN',
     description: 'About me',
-    url: 'https://www.linkedin.com/in/jesusgil-engineer',
+    url: 'https://www.linkedin.com/in/jesus-r-gil/',
     icon: 'linkedin',
     external: true
   },

@@ -39,7 +39,7 @@ describe('Personal site data', () => {
   it('has the current primary links configured', () => {
     const byName = new Map(socialLinks.map((link) => [link.name, link]));
 
-    expect(byName.get('LINKEDIN')?.url).toBe('https://www.linkedin.com/in/jesusgil-engineer');
+    expect(byName.get('LINKEDIN')?.url).toBe('https://www.linkedin.com/in/jesus-r-gil/');
     expect(byName.get('PORTFOLIO')?.url).toBe(
       'https://jrgil20.github.io/ProfessionalPortfolio/'
     );
@@ -71,7 +71,7 @@ describe('Personal site data', () => {
   it('derives contact email and sameAs links from socialLinks', () => {
     expect(getContactEmail()).toBe('fariasjesusrodolfo@gmail.com');
     expect(getSameAsLinks()).toEqual([
-      'https://www.linkedin.com/in/jesusgil-engineer',
+      'https://www.linkedin.com/in/jesus-r-gil/',
       'https://jrgil20.github.io/ProfessionalPortfolio/',
       'https://github.com/Jrgil20',
       'https://t.me/Jr_Gil'
