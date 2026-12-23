@@ -1,129 +1,198 @@
-/**
- * Tests para la configuración personal
- * Valida que todos los datos estén correctos y las URLs sean válidas
- * 
- * Para ejecutar: npm install vitest --save-dev
- * Luego: npm test
- */
-
-// @ts-ignore - Vitest se instalará como dependencia de desarrollo
 import { describe, it, expect } from 'vitest';
-import { personalInfo, socialLinks, validateConfig } from '../config/personal';
+import {
+  personalInfo,
+  socialLinks,
+  siteConfig,
+  themeConfig,
+  validateConfig,
+  assertValidConfig,
+  getContactEmail,
+  getSameAsLinks,
+  isValidEmail,
+  isValidSocialUrl,
+  isHttpsUrl,
+  type PersonalSiteConfig,
+  type SocialLink
+} from '../config/personal';
+import { getIcon, isSocialIcon, socialIcons } from '../components/icons';
 
-describe('Configuración Personal', () => {
-  describe('Información Personal', () => {
-    it('debe tener un nombre válido', () => {
-      expect(personalInfo.name).toBe('JESUS GIL');
-      expect(personalInfo.name.length).toBeGreaterThan(0);
-    });
+const validConfig = (): PersonalSiteConfig => ({
+  personalInfo: { ...personalInfo },
+  socialLinks: socialLinks.map((link) => ({ ...link })),
+  siteConfig: { ...siteConfig },
+  themeConfig: {
+    colors: { ...themeConfig.colors },
+    animations: { ...themeConfig.animations }
+  }
+});
 
-    it('debe tener un título válido', () => {
-      expect(personalInfo.title).toBe('Engineer and student');
-      expect(personalInfo.title.length).toBeGreaterThan(0);
-    });
+const errorsFor = (config: PersonalSiteConfig): string[] => validateConfig(config).errors;
 
-    it('debe tener una imagen de perfil válida', () => {
-      expect(personalInfo.profileImage).toBe('https://avatars.githubusercontent.com/u/131034722?v=4');
-      expect(personalInfo.profileImage).toMatch(/^https:\/\//);
-    });
+describe('Personal site data', () => {
+  it('has valid personal information', () => {
+    expect(personalInfo.name).toBe('JESUS GIL');
+    expect(personalInfo.title.length).toBeGreaterThan(0);
+    expect(personalInfo.profileImage).toMatch(/^https:\/\//);
+    expect(personalInfo.profileImageAlt.length).toBeGreaterThan(0);
+  });
 
-    it('debe tener un alt text descriptivo', () => {
-      expect(personalInfo.profileImageAlt).toBe('Jesús Gil - Professional headshot');
-      expect(personalInfo.profileImageAlt.length).toBeGreaterThan(0);
+  it('has the current primary links configured', () => {
+    const byName = new Map(socialLinks.map((link) => [link.name, link]));
+
+    expect(byName.get('LINKEDIN')?.url).toBe('https://www.linkedin.com/in/jesusgil-engineer');
+    expect(byName.get('PORTFOLIO')?.url).toBe(
+      'https://jrgil20.github.io/ProfessionalPortfolio/'
+    );
+    expect(byName.get('GITHUB')?.url).toBe('https://github.com/Jrgil20');
+    expect(byName.get('COLLABORATION')?.url).toBe('mailto:fariasjesusrodolfo@gmail.com');
+    expect(byName.get('TELEGRAM')?.url).toBe('https://t.me/Jr_Gil');
+  });
+
+  it('only uses icons from the local icon catalogue', () => {
+    for (const link of socialLinks) {
+      expect(isSocialIcon(link.icon), `unknown icon ${link.icon}`).toBe(true);
+      expect(getIcon(link.icon)).toContain('<svg');
+      expect(getIcon(link.icon)).toContain('aria-hidden="true"');
+    }
+    expect(getIcon('does-not-exist')).toBe('');
+    expect(Object.keys(socialIcons).length).toBeGreaterThan(0);
+  });
+
+  it('every link has the required properties and opens externally', () => {
+    socialLinks.forEach((link, index) => {
+      expect(link.name, `link ${index + 1} name`).toBeTruthy();
+      expect(link.description, `link ${index + 1} description`).toBeTruthy();
+      expect(link.url, `link ${index + 1} url`).toBeTruthy();
+      expect(link.icon, `link ${index + 1} icon`).toBeTruthy();
+      expect(link.external, `link ${index + 1} external`).toBe(true);
     });
   });
 
-  describe('Enlaces Sociales', () => {
-    it('debe tener al menos un enlace social', () => {
-      expect(socialLinks.length).toBeGreaterThan(0);
-    });
-
-    it('debe tener LinkedIn configurado', () => {
-      let linkedin;
-      for (const link of socialLinks) {
-        if (link.name === 'LINKEDIN') {
-          linkedin = link;
-          break;
-        }
-      }
-      expect(linkedin).toBeDefined();
-      expect(linkedin?.url).toBe('https://www.linkedin.com/in/jesus-r-gil/');
-      expect(linkedin?.external).toBe(true);
-    });
-
-    it('debe tener GitHub configurado', () => {
-      let github;
-      for (const link of socialLinks) {
-        if (link.name === 'MY PERSONAL GITHUB') {
-          github = link;
-          break;
-        }
-      }
-      expect(github).toBeDefined();
-      expect(github?.url).toBe('https://github.com/JesusRgil');
-      expect(github?.external).toBe(true);
-    });
-
-    it('debe tener email de colaboración configurado', () => {
-      let collaboration;
-      for (const link of socialLinks) {
-        if (link.name === 'COLLABORATION') {
-          collaboration = link;
-          break;
-        }
-      }
-      expect(collaboration).toBeDefined();
-      expect(collaboration?.url).toBe('mailto:fariasjesusrodolfo@gmail.com');
-      expect(collaboration?.external).toBe(true);
-    });
-
-    it('debe tener Telegram configurado', () => {
-      let telegram;
-      for (const link of socialLinks) {
-        if (link.name === 'CONTACT ME') {
-          telegram = link;
-          break;
-        }
-      }
-      expect(telegram).toBeDefined();
-      expect(telegram?.url).toBe('https://t.me/Jr_Gil');
-      expect(telegram?.external).toBe(true);
-    });
-
-    it('todos los enlaces deben tener propiedades requeridas', () => {
-      socialLinks.forEach((link, index) => {
-        expect(link.name, `Enlace ${index + 1} debe tener nombre`).toBeTruthy();
-        expect(link.description, `Enlace ${index + 1} debe tener descripción`).toBeTruthy();
-        expect(link.url, `Enlace ${index + 1} debe tener URL`).toBeTruthy();
-        expect(link.icon, `Enlace ${index + 1} debe tener icono`).toBeTruthy();
-        expect(typeof link.external, `Enlace ${index + 1} debe tener propiedad external`).toBe('boolean');
-      });
-    });
+  it('derives contact email and sameAs links from socialLinks', () => {
+    expect(getContactEmail()).toBe('fariasjesusrodolfo@gmail.com');
+    expect(getSameAsLinks()).toEqual([
+      'https://www.linkedin.com/in/jesusgil-engineer',
+      'https://jrgil20.github.io/ProfessionalPortfolio/',
+      'https://github.com/Jrgil20',
+      'https://t.me/Jr_Gil'
+    ]);
   });
 
-  describe('Validación de Configuración', () => {
-    it('debe pasar todas las validaciones', () => {
-      const validation = validateConfig();
-      expect(validation.isValid).toBe(true);
-      expect(validation.errors).toHaveLength(0);
-    });
-
-    it('debe validar URLs correctamente', () => {
-      const validUrls = [
-        'https://www.linkedin.com/in/jesus-r-gil/',
-        'https://github.com/JesusRgil',
-        'https://t.me/Jr_Gil'
-      ];
-
-      validUrls.forEach(url => {
-        expect(() => new URL(url)).not.toThrow();
-      });
-    });
-
-    it('debe validar email correctamente', () => {
-      const email = 'fariasjesusrodolfo@gmail.com';
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      expect(emailRegex.test(email)).toBe(true);
-    });
+  it('passes the full configuration validation', () => {
+    const result = validateConfig();
+    expect(result.isValid).toBe(true);
+    expect(result.errors).toHaveLength(0);
+    expect(() => assertValidConfig()).not.toThrow();
   });
-}); 
+});
+
+describe('URL and email helpers', () => {
+  it('accepts https URLs and valid mailto addresses', () => {
+    expect(isValidSocialUrl('https://github.com/Jrgil20')).toBe(true);
+    expect(isValidSocialUrl('mailto:fariasjesusrodolfo@gmail.com')).toBe(true);
+    expect(isValidEmail('fariasjesusrodolfo@gmail.com')).toBe(true);
+  });
+
+  it('rejects unsafe or malformed URLs', () => {
+    const invalidUrls = [
+      'javascript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'http://github.com/Jrgil20',
+      'mailto:not-an-email',
+      'mailto:a@b.com?subject=spam',
+      'mailto:a@b.com#fragment',
+      'ftp://example.com/file',
+      'https://user:pass@example.com',
+      'https://',
+      ''
+    ];
+
+    for (const url of invalidUrls) {
+      expect(isValidSocialUrl(url), url).toBe(false);
+    }
+
+    expect(isValidEmail('not-an-email')).toBe(false);
+    expect(isHttpsUrl('http://example.com')).toBe(false);
+    expect(isHttpsUrl('https://example.com')).toBe(true);
+  });
+});
+
+describe('Configuration validation rejects hardened data errors', () => {
+  it('rejects a social link with a javascript: URL', () => {
+    const config = validConfig();
+    config.socialLinks[0].url = 'javascript:alert(1)';
+
+    const errors = errorsFor(config);
+    expect(errors.some((error) => error.includes('URL must be https'))).toBe(true);
+  });
+
+  it('rejects an http profile image', () => {
+    const config = validConfig();
+    config.personalInfo.profileImage = 'http://example.com/avatar.png';
+
+    expect(errorsFor(config)).toContain('personalInfo.profileImage must be a valid https URL');
+  });
+
+  it('rejects a malformed mailto address', () => {
+    const config = validConfig();
+    config.socialLinks[3].url = 'mailto:not-an-email';
+
+    expect(errorsFor(config).some((error) => error.includes('URL must be https'))).toBe(true);
+    expect(getContactEmail(config.socialLinks)).toBe('not-an-email');
+  });
+
+  it('rejects an unknown icon', () => {
+    const config = validConfig();
+    config.socialLinks[0].icon = 'unknown-icon' as SocialLink['icon'];
+
+    expect(errorsFor(config).some((error) => error.includes('unknown icon'))).toBe(true);
+  });
+
+  it('rejects empty names and descriptions', () => {
+    const config = validConfig();
+    config.socialLinks[0].name = '   ';
+    config.socialLinks[0].description = '';
+
+    const errors = errorsFor(config);
+    expect(errors.some((error) => error.includes('name must be a non-empty string'))).toBe(true);
+    expect(errors.some((error) => error.includes('description must be a non-empty string'))).toBe(
+      true
+    );
+  });
+
+  it('rejects duplicate names and URLs', () => {
+    const config = validConfig();
+    config.socialLinks[1].name = config.socialLinks[0].name.toLowerCase();
+    config.socialLinks[1].url = config.socialLinks[0].url;
+
+    const errors = errorsFor(config);
+    expect(errors.some((error) => error.includes('duplicate name'))).toBe(true);
+    expect(errors.some((error) => error.includes('duplicate URL'))).toBe(true);
+  });
+
+  it('rejects an empty social links list', () => {
+    const config = validConfig();
+    config.socialLinks = [];
+
+    expect(errorsFor(config)).toContain('socialLinks must contain at least one link');
+  });
+
+  it('rejects invalid site metadata', () => {
+    const config = validConfig();
+    config.siteConfig.language = 'spanish!';
+    config.siteConfig.locale = 'en-US';
+    config.siteConfig.twitterHandle = 'not-a-handle';
+
+    const errors = errorsFor(config);
+    expect(errors.some((error) => error.includes('siteConfig.language'))).toBe(true);
+    expect(errors.some((error) => error.includes('siteConfig.locale'))).toBe(true);
+    expect(errors.some((error) => error.includes('siteConfig.twitterHandle'))).toBe(true);
+  });
+
+  it('throws from assertValidConfig when data is invalid', () => {
+    const config = validConfig();
+    config.socialLinks[0].url = 'javascript:alert(1)';
+
+    expect(() => assertValidConfig(config)).toThrow(/Invalid personal site configuration/);
+  });
+});

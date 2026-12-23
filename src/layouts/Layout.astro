@@ -1,4 +1,13 @@
 ---
+import {
+  personalInfo,
+  socialLinks,
+  siteConfig,
+  themeConfig,
+  getContactEmail,
+  getSameAsLinks
+} from '../config/personal';
+
 export interface Props {
   title?: string;
   description?: string;
@@ -6,70 +15,85 @@ export interface Props {
   canonicalURL?: string;
 }
 
-const { 
-  title = "Jesús Gil - Personal Landing Page",
-  description = "Jesús Gil - Engineer and student. Connect with me through my social links and professional networks.",
-  image = "https://avatars.githubusercontent.com/u/131034722?v=4",
-  canonicalURL = Astro.url.href
+const {
+  title = `${personalInfo.name} - Personal Landing Page`,
+  description = `${personalInfo.name} - ${personalInfo.title}. Connect with me through my social links and professional networks.`,
+  image = personalInfo.profileImage,
+  canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href
 } = Astro.props;
 
-// Metadatos dinámicos
-const siteName = "Jesús Gil";
-const siteUrl = "https://jesusgil.dev"; // Cambiar por tu dominio real
-const twitterHandle = "@JesusRgil";
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const siteName = siteConfig.author;
+const siteUrl = new URL(base, Astro.site ?? Astro.url).href;
+const faviconHref = `${base}favicon.svg`;
+const contactEmail = getContactEmail(socialLinks);
+const sameAs = getSameAsLinks(socialLinks);
+const twitterHandle = siteConfig.twitterHandle?.trim();
+const themeStyle = [
+  `--color-primary:${themeConfig.colors.primary}`,
+  `--color-secondary:${themeConfig.colors.secondary}`,
+  `--color-accent:${themeConfig.colors.accent}`,
+  `--color-background:${themeConfig.colors.background}`,
+  `--color-surface:${themeConfig.colors.surface}`,
+  `--color-text:${themeConfig.colors.text}`,
+  `--color-text-secondary:${themeConfig.colors.textSecondary}`,
+  `--animation-duration:${themeConfig.animations.duration}`,
+  `--animation-easing:${themeConfig.animations.easing}`
+].join(';');
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: siteConfig.author,
+  jobTitle: personalInfo.title,
+  url: siteUrl,
+  image,
+  sameAs,
+  ...(contactEmail ? { email: contactEmail } : {})
+};
 ---
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang={siteConfig.language} style={themeStyle}>
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
     <meta name="generator" content={Astro.generator} />
-    
+
     <!-- Canonical URL -->
     <link rel="canonical" href={canonicalURL} />
-    
+
     <!-- SEO Meta Tags -->
-    <meta name="author" content="Jesús Gil" />
+    <meta name="author" content={siteConfig.author} />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#6366f1" />
-    
+    <meta name="theme-color" content={themeConfig.colors.primary} />
+
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={image} />
-    <meta property="og:image:width" content="400" />
-    <meta property="og:image:height" content="400" />
+    <meta property="og:image:alt" content={personalInfo.profileImageAlt} />
     <meta property="og:site_name" content={siteName} />
-    <meta property="og:locale" content="es_ES" />
-    
+    <meta property="og:locale" content={siteConfig.locale} />
+
     <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:url" content={canonicalURL} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
-    <meta name="twitter:creator" content={twitterHandle} />
-    
+    {twitterHandle && <meta name="twitter:creator" content={twitterHandle} />}
+
     <!-- Structured Data -->
-    <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Jesús Gil",
-      "jobTitle": "Engineer and student",
-      "url": siteUrl,
-      "image": image,
-      "sameAs": [
-        "https://www.linkedin.com/in/jesus-r-gil/",
-        "https://github.com/JesusRgil",
-        "https://t.me/Jr_Gil"
-      ],
-      "email": "fariasjesusrodolfo@gmail.com"
-    })} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     
     <!-- Preload critical fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
