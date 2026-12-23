@@ -3,36 +3,48 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "Personal landing page for Jesús Gil - Engineer and student",
+  "description": "Personal landing page for Jesús Gil - Software Engineer, Backend & AI Systems",
   "author": "Jesús Gil <fariasjesusrodolfo@gmail.com>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jrgil20/PersonalLinks.git"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest",
-    "test:watch": "vitest --watch",
-    "test:coverage": "vitest --coverage",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "validate": "tsc --noEmit",
-    "lint": "eslint . --ext .astro,.js,.ts",
-    "format": "prettier --write .",
-    "type-check": "astro check"
+    "lint": "eslint .",
+    "format": "prettier --write ."
   },
   "dependencies": {
-    "astro": "^5.2.5"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "eslint": "^8.0.0",
-    "eslint-plugin-astro": "^0.29.0",
-    "prettier": "^3.0.0",
-    "prettier-plugin-astro": "^0.12.0",
-    "typescript": "^5.0.0",
-    "vitest": "^1.0.0"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.23.4"
   },
   "keywords": [
     "astro",

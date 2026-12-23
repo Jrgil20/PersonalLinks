@@ -1,185 +1,163 @@
-# Personal Landing Page
+# PersonalLinks
 
-A minimalist, professional personal landing page built with Astro.js featuring smooth animations, responsive design, and easy configuration.
+Minimalist personal landing page for **Jesús Gil**, built with [Astro](https://astro.build). It collects the main professional links in one fast, responsive, static page with animated background, accessible focus states and validated configuration data.
 
-## ✨ Features
+**Live site:** [https://jrgil20.github.io/PersonalLinks/](https://jrgil20.github.io/PersonalLinks/)
 
-- **Modern Design**: Clean, minimalist aesthetic with professional appeal
-- **Animated Background**: Subtle gradient shifts with floating particles
-- **Responsive Layout**: Mobile-first design that works on all devices
-- **Performance Optimized**: Built with Astro.js for fast loading times
-- **Easy Configuration**: Simple config file for updating personal information
-- **Accessibility**: WCAG compliant with proper focus states and reduced motion support
-- **SEO Ready**: Meta tags and structured data for better search visibility
+## Features
 
-## 🚀 Quick Start
+- **Modern, minimal design** with animated gradient background and floating particles
+- **Responsive layout** for mobile, tablet and desktop
+- **Single source of truth** for profile data, links, site metadata and theme in `src/config/personal.ts`
+- **Hardened configuration** validated at build time (HTTPS/mailto only, email format, known icons, duplicate detection, required fields)
+- **SEO and structured data** (canonical URL, Open Graph, Twitter cards, Schema.org `Person`)
+- **Accessibility**: semantic landmarks, ARIA labels, visible focus states and `prefers-reduced-motion` support
+- **Static output**: no client-side JavaScript, only HTML and CSS
+- **Automated quality checks** in CI: lint, type-check, tests and production build
 
-1. **Clone and Install**
-   ```bash
-   git clone <your-repo>
-   cd personal-landing-page
-   npm install
-   ```
+## Tech Stack
 
-2. **Configure Your Information**
-   Edit `src/config/personal.ts` to update:
-   - Your name and title
-   - Profile image URL
-   - Social media links
-   - Contact information
-   - Color theme preferences
+- [Astro 7](https://docs.astro.build)
+- TypeScript
+- Vitest
+- ESLint + Prettier
 
-3. **Start Development Server**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:4321](http://localhost:4321) to view your site.
+## Requirements
 
-## 📁 Project Structure
+- Node.js `>=22.23.4`
+- npm
 
-```
-src/
-├── components/          # Reusable UI components
-│   ├── AnimatedBackground.astro
-│   ├── ProfileSection.astro
-│   ├── SocialLinks.astro
-│   └── Footer.astro
-├── config/             # Configuration files
-│   └── personal.ts     # Personal info and settings
-├── layouts/            # Page layouts
-│   └── Layout.astro
-└── pages/              # Page routes
-    └── index.astro
+## Quick Start
+
+```bash
+git clone https://github.com/Jrgil20/PersonalLinks.git
+cd PersonalLinks
+npm ci
+npm run dev
 ```
 
-## ⚙️ Configuration
+Open [http://localhost:4321/PersonalLinks/](http://localhost:4321/PersonalLinks/) to view the site.
 
-### Personal Information
-Update `src/config/personal.ts` with your details:
+## Project Structure
 
-```typescript
+```text
+.
+├── .github/workflows/deploy.yml   # CI: lint, type-check, tests, build and GitHub Pages deploy
+├── public/
+│   └── favicon.svg
+├── src/
+│   ├── components/
+│   │   ├── AnimatedBackground.astro
+│   │   ├── Footer.astro
+│   │   ├── ProfileSection.astro
+│   │   ├── SocialLinks.astro
+│   │   └── icons.ts               # Local SVG icon catalogue and helpers
+│   ├── config/
+│   │   └── personal.ts            # Personal data, links, site metadata, theme and validation
+│   ├── layouts/
+│   │   └── Layout.astro           # HTML head, SEO, structured data and global styles
+│   ├── pages/
+│   │   └── index.astro
+│   └── tests/
+│       └── config.test.ts
+├── astro.config.mjs
+├── package.json
+└── vitest.config.ts
+```
+
+## Configuration
+
+All editable content lives in [`src/config/personal.ts`](src/config/personal.ts).
+
+### Personal information
+
+```ts
 export const personalInfo: PersonalInfo = {
-  name: "Your Name",
-  title: "Your Professional Title",
-  profileImage: "your-image-url",
-  profileImageAlt: "Your photo description"
+  name: 'JESUS GIL',
+  title: 'Software Engineer · Backend & AI Systems',
+  profileImage: 'https://avatars.githubusercontent.com/u/131034722?v=4',
+  profileImageAlt: 'Portrait of Jesús Gil'
 };
 ```
 
-### Social Links
-Add or modify your social links:
+### Social links
 
-```typescript
+```ts
 export const socialLinks: SocialLink[] = [
   {
-    name: "LINKEDIN",
-    description: "Professional profile",
-    url: "https://linkedin.com/in/yourprofile",
-    icon: "linkedin",
+    name: 'GITHUB',
+    description: 'Code and open source',
+    url: 'https://github.com/Jrgil20',
+    icon: 'github',
     external: true
-  },
-  // Add more links...
+  }
 ];
 ```
 
-### Theme Customization
-Modify colors and animations in the config:
+Supported icons live in `src/components/icons.ts` (`linkedin`, `portfolio`, `github`, `collaboration`, `telegram`). To add a new one:
 
-```typescript
-export const themeConfig = {
-  colors: {
-    primary: "#6366f1",
-    secondary: "#8b5cf6",
-    // ... more colors
-  },
-  animations: {
-    duration: "0.3s",
-    easing: "cubic-bezier(0.4, 0, 0.2, 1)"
-  }
-};
-```
+1. Add its SVG entry to `socialIcons` in `src/components/icons.ts`.
+2. Use that icon name in `socialLinks`.
+3. Run `npm test` to confirm the configuration still validates.
 
-## 🎨 Customization
+### Site metadata and theme
 
-### Adding New Social Icons
-1. Add your icon SVG to the `getIcon` function in `SocialLinks.astro`
-2. Add the corresponding link to your `personal.ts` config
-3. The component will automatically render the new link
+- `siteConfig` controls `language`, `locale`, `author` and the optional `twitterHandle`.
+- `themeConfig` defines the color palette and animation timing; values are applied as CSS custom properties in `Layout.astro`.
+- Canonical URL, Open Graph metadata and JSON-LD structured data are derived from these values and `socialLinks` instead of being duplicated in the layout.
 
-### Changing Colors
-Update the CSS custom properties in `Layout.astro` or modify the `themeConfig` in `personal.ts`.
+### Data validation
 
-### Profile Image
-- Use a high-quality square image (400x400px recommended)
-- Optimize for web (WebP format preferred)
-- Update the `profileImage` URL in your config
+`validateConfig()` runs unit tests and `assertValidConfig()` runs during the Astro build, so invalid data fails the build instead of being published. It rejects, among other things:
 
-## 📱 Responsive Breakpoints
+- non-`https` URLs, `javascript:`/`data:` URLs and malformed `mailto:` addresses
+- invalid email addresses
+- unknown icon names
+- empty required fields
+- duplicate link names or URLs
+- invalid language/locale tags or Twitter handles
 
-- **Mobile**: ≤ 768px
-- **Tablet**: 768px - 1024px  
-- **Desktop**: > 1024px
+The profile image and all social links must use `https://`; the contact link must be a valid `mailto:` address without query string or fragment.
 
-## 🚀 Deployment
+## Development Commands
 
-### Build for Production
+| Command                 | Action                                              |
+| :---------------------- | :-------------------------------------------------- |
+| `npm ci`                | Install locked dependencies                          |
+| `npm run dev`           | Start local dev server at `localhost:4321`           |
+| `npm run build`         | Build production site to `./dist/`                   |
+| `npm run preview`       | Preview the production build locally                 |
+| `npm test`              | Run unit tests once                                  |
+| `npm run test:watch`    | Run tests in watch mode                              |
+| `npm run test:coverage` | Run tests with V8 coverage                           |
+| `npm run validate`      | Type-check TypeScript with `tsc --noEmit`            |
+| `npm run lint`          | Run ESLint                                           |
+| `npm run format`        | Format files with Prettier                           |
+
+## Deployment
+
+### GitHub Pages (default)
+
+Pushing to `main` triggers `.github/workflows/deploy.yml`, which runs lint, type-check, tests and build before deploying `dist/` to GitHub Pages.
+
+The default `site` and `base` values in `astro.config.mjs` target the project site:
+
+- `site`: `https://jrgil20.github.io`
+- `base`: `/PersonalLinks`
+
+`Layout.astro` uses `import.meta.env.BASE_URL` for the favicon and `Astro.site` for canonical/SEO URLs, so assets and metadata work under the project subpath.
+
+### Root domain (Netlify, Vercel, Cloudflare Pages)
+
+Set these environment variables at build time to override the defaults:
+
 ```bash
-npm run build
+SITE_URL=https://your-domain.example
+BASE_PATH=/
 ```
 
-### Deploy to Netlify
-1. Build your project: `npm run build`
-2. Upload the `dist/` folder to Netlify
-3. Or connect your Git repository for automatic deployments
+Build command: `npm run build` — output directory: `dist`.
 
-### Deploy to Vercel
-1. Install Vercel CLI: `npm i -g vercel`
-2. Run: `vercel`
-3. Follow the prompts
+## License
 
-### Deploy to GitHub Pages
-1. Update `astro.config.mjs` with your site URL
-2. Push to GitHub
-3. Enable GitHub Pages in repository settings
-
-## 🔧 Development Commands
-
-| Command           | Action                                       |
-|:------------------|:---------------------------------------------|
-| `npm install`     | Install dependencies                         |
-| `npm run dev`     | Start local dev server at `localhost:4321`  |
-| `npm run build`   | Build your production site to `./dist/`     |
-| `npm run preview` | Preview your build locally, before deploying|
-
-## 🌟 Performance Features
-
-- **Astro Islands**: Zero JavaScript by default, hydrate only when needed
-- **Image Optimization**: Lazy loading and responsive images
-- **CSS Animations**: Hardware-accelerated transforms
-- **Minimal Dependencies**: Lightweight bundle size
-- **Web Vitals**: Optimized for Core Web Vitals scores
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## 🙋‍♂️ Support
-
-If you have any questions or need help customizing your landing page:
-
-1. Check the documentation above
-2. Review the configuration examples
-3. Open an issue on GitHub
-4. Contact through the social links on your deployed site
-
----
-
-**Built with ❤️ using [Astro](https://astro.build)**
+Released under the [MIT License](LICENSE).
